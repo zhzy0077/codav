@@ -4,7 +4,7 @@ use axum::{
     extract::{Path, Query, State as AxumState},
     http::{header, Method, StatusCode, header::HeaderMap},
     response::Response,
-    routing::get,
+    routing::{get, any},
     Router,
 };
 use base64::Engine;
@@ -25,11 +25,11 @@ pub fn create_router(storage: Arc<RwLock<Storage>>, local_calendar_credentials: 
     let state = CalDavState { storage, local_calendar_credentials };
 
     Router::new()
-        .route("/", get(root_handler))
-        .route("/calendars", get(calendars_handler))
-        .route("/calendars/", get(calendars_handler))
-        .route("/calendars/:id", get(calendar_handler).put(put_calendar_handler).delete(delete_calendar_handler))
-        .route("/calendars/:id/", get(calendar_handler).put(put_calendar_handler).delete(delete_calendar_handler))
+        .route("/", any(root_handler))
+        .route("/calendars", any(calendars_handler))
+        .route("/calendars/", any(calendars_handler))
+        .route("/calendars/:id", any(calendar_handler).put(put_calendar_handler).delete(delete_calendar_handler))
+        .route("/calendars/:id/", any(calendar_handler).put(put_calendar_handler).delete(delete_calendar_handler))
         .route("/calendars/:id/:uid.ics", get(get_event).put(put_event).delete(delete_event))
         .with_state(state)
 }
@@ -225,7 +225,12 @@ async fn calendar_handler(
             }
         };
 
-        let body = build_calendar_propfind_response(calendar_id, &name, description.as_deref(), depth);
+        let events = state.storage.read()
+            .unwrap()
+            .get_events_in_range(calendar_id, None, None)
+            .unwrap_or_default();
+        
+        let body = build_calendar_propfind_response(calendar_id, &name, description.as_deref(), depth, &events);
 
         return Response::builder()
             .status(StatusCode::MULTI_STATUS)
@@ -300,7 +305,7 @@ async fn delete_calendar_handler(
         .unwrap()
 }
 
-fn build_calendar_propfind_response(calendar_id: &str, name: &str, description: Option<&str>, _depth: &str) -> String {
+fn build_calendar_propfind_response(calendar_id: &str, name: &str, description: Option<&str>, depth: &str, events: &[CalendarEvent]) -> String {
     let href = format!("/calendars/{}/", calendar_id);
     let desc = description.unwrap_or("");
     
@@ -316,6 +321,23 @@ fn build_calendar_propfind_response(calendar_id: &str, name: &str, description: 
     xml.push_str("</prop>");
     xml.push_str("</propstat>");
     xml.push_str("</response>");
+    
+    if depth == "1" {
+        for event in events {
+            let event_href = format!("/calendars/{}/{}.ics", calendar_id, event.uid);
+            let etag = event.etag.as_deref().unwrap_or("");
+            xml.push_str("<response>");
+            xml.push_str(&format!("<href>{}</href>", escape_xml(&event_href)));
+            xml.push_str("<propstat>");
+            xml.push_str("<prop>");
+            xml.push_str(&format!("<getetag>{}</getetag>", escape_xml(etag)));
+            xml.push_str("<getcontenttype>text/calendar; charset=utf-8; component=vevent</getcontenttype>");
+            xml.push_str("</prop>");
+            xml.push_str("</propstat>");
+            xml.push_str("</response>");
+        }
+    }
+    
     xml.push_str("</multistatus>");
     xml
 }

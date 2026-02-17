@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  /* Light theme colors */
+  --color-bg: #FAF8F5;
+  --color-surface: #FFFFFF;
+  --color-divider: #E8E5E0;
+  --color-text: #1C1C1C;
+  --color-text-muted: #9A9A9A;
+
+  /* Event colors */
+  --color-event-blue: #1E3A5F;
+  --color-event-green: #3D6B4F;
+  --color-event-red: #8B4049;
+
+  /* Semantic colors */
+  --color-background: #FAF8F5;
+  --color-foreground: #1C1C1C;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #1C1C1C;
+  --color-popover: #FFFFFF;
+  --color-popover-foreground: #1C1C1C;
+  --color-primary: #1E3A5F;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #F5F3F0;
+  --color-secondary-foreground: #1C1C1C;
+  --color-muted: #FAF8F5;
+  --color-muted-foreground: #9A9A9A;
+  --color-accent: #1E3A5F;
+  --color-accent-foreground: #FFFFFF;
+  --color-destructive: #8B4049;
+  --color-destructive-foreground: #FFFFFF;
+  --color-border: #E8E5E0;
+  --color-input: #E8E5E0;
+  --color-ring: #1E3A5F;
+}
+
+:root {
+  --background: #FAF8F5;
+  --foreground: #1C1C1C;
+  --card: #FFFFFF;
+  --card-foreground: #1C1C1C;
+  --popover: #FFFFFF;
+  --popover-foreground: #1C1C1C;
+  --primary: #1E3A5F;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F5F3F0;
+  --secondary-foreground: #1C1C1C;
+  --muted: #FAF8F5;
+  --muted-foreground: #9A9A9A;
+  --accent: #1E3A5F;
+  --accent-foreground: #FFFFFF;
+  --destructive: #8B4049;
+  --destructive-foreground: #FFFFFF;
+  --border: #E8E5E0;
+  --input: #E8E5E0;
+  --ring: #1E3A5F;
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: #111113;
+  --foreground: #FFFFFF;
+  --card: #1A1A1E;
+  --card-foreground: #FFFFFF;
+  --popover: #1A1A1E;
+  --popover-foreground: #FFFFFF;
+  --primary: #1E3A5F;
+  --primary-foreground: #FFFFFF;
+  --secondary: #2A2A2E;
+  --secondary-foreground: #FFFFFF;
+  --muted: #111113;
+  --muted-foreground: #6B6B6F;
+  --accent: #1E3A5F;
+  --accent-foreground: #FFFFFF;
+  --destructive: #8B4049;
+  --destructive-foreground: #FFFFFF;
+  --border: #2A2A2E;
+  --input: #2A2A2E;
+  --ring: #1E3A5F;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+}

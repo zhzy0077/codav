@@ -329,7 +329,8 @@
                               "fill": "#B8B4AE",
                               "content": "26",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -352,7 +353,8 @@
                               "fill": "#B8B4AE",
                               "content": "27",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -375,7 +377,8 @@
                               "fill": "#B8B4AE",
                               "content": "28",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -398,7 +401,8 @@
                               "fill": "#B8B4AE",
                               "content": "29",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -421,7 +425,8 @@
                               "fill": "#B8B4AE",
                               "content": "30",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -444,7 +449,8 @@
                               "fill": "#B8B4AE",
                               "content": "31",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -1259,7 +1265,8 @@
                               "fill": "#B8B4AE",
                               "content": "1",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -1306,7 +1313,8 @@
                       "fill": "#9A9A9A",
                       "content": "3 events today",
                       "fontFamily": "Inter",
-                      "fontSize": 13
+                      "fontSize": 13,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -1386,7 +1394,8 @@
                               "fill": "#9A9A9A",
                               "content": "09:00 – 10:30 · Room 4B",
                               "fontFamily": "Inter",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -1440,7 +1449,8 @@
                               "fill": "#9A9A9A",
                               "content": "11:00 – 12:00 · Virtual",
                               "fontFamily": "Inter",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -1494,7 +1504,8 @@
                               "fill": "#9A9A9A",
                               "content": "14:30 – 15:30 · Main Hall",
                               "fontFamily": "Inter",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -1552,7 +1563,8 @@
                           "fill": "#1C1C1C",
                           "content": "Prepare Q1 report slides",
                           "fontFamily": "Inter",
-                          "fontSize": 13
+                          "fontSize": 13,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -1594,7 +1606,8 @@
                           "fill": "#9A9A9A",
                           "content": "Send meeting agenda",
                           "fontFamily": "Inter",
-                          "fontSize": 13
+                          "fontSize": 13,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -1621,11 +1634,349 @@
                           "fill": "#1C1C1C",
                           "content": "Review PR #342",
                           "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "settingsLight",
+      "x": 291,
+      "y": -642,
+      "name": "Settings Modal",
+      "width": 600,
+      "height": 520,
+      "fill": "#FFFFFF",
+      "cornerRadius": 16,
+      "layout": "vertical",
+      "gap": 24,
+      "padding": 28,
+      "children": [
+        {
+          "type": "frame",
+          "id": "modalHeaderL",
+          "width": "fill_container",
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "modalTitleL",
+              "fill": "#1C1C1C",
+              "content": "Settings",
+              "fontFamily": "Inter",
+              "fontSize": 20,
+              "fontWeight": "600"
+            },
+            {
+              "type": "frame",
+              "id": "closeBtnL",
+              "width": 32,
+              "height": 32,
+              "fill": "#F5F3F0",
+              "cornerRadius": 8,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "closeTxtL",
+                  "fill": "#6B6B6B",
+                  "content": "✕",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "sepModalL1",
+          "width": "fill_container",
+          "height": 1,
+          "fill": "#E8E5E0"
+        },
+        {
+          "type": "frame",
+          "id": "modalNavL",
+          "width": "fill_container",
+          "gap": 4,
+          "children": [
+            {
+              "type": "frame",
+              "id": "navGenL",
+              "fill": "#F5F3F0",
+              "cornerRadius": 8,
+              "padding": [
+                12,
+                10
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "navGenTxtL",
+                  "fill": "#1C1C1C",
+                  "content": "General",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "navCalL",
+              "padding": [
+                12,
+                10
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "navCalTxtL",
+                  "fill": "#6B6B6B",
+                  "content": "Calendar",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "navNotifL",
+              "padding": [
+                12,
+                10
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "navNotifTxtL",
+                  "fill": "#6B6B6B",
+                  "content": "Notifications",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "navCalDAVL",
+              "padding": [
+                12,
+                10
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "navCalDAVTxtL",
+                  "fill": "#6B6B6B",
+                  "content": "CalDAV",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "modalContentL",
+          "width": "fill_container",
+          "fill": "#FAF8F5",
+          "cornerRadius": 12,
+          "layout": "vertical",
+          "gap": 20,
+          "padding": 20,
+          "children": [
+            {
+              "type": "frame",
+              "id": "caldavContentL",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "caldavUrlL",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "caldavUrlLabelL",
+                      "fill": "#1C1C1C",
+                      "content": "Server URL",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "caldavUrlInputL",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 8,
+                      "padding": [
+                        12,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "caldavUrlPlaceholderL",
+                          "fill": "#9A9A9A",
+                          "content": "https://caldav.example.com",
+                          "fontFamily": "Inter",
                           "fontSize": 13
                         }
                       ]
                     }
                   ]
+                },
+                {
+                  "type": "frame",
+                  "id": "caldavUserL",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "caldavUserLabelL",
+                      "fill": "#1C1C1C",
+                      "content": "Username",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "caldavUserInputL",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 8,
+                      "padding": [
+                        12,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "caldavUserPlaceholderL",
+                          "fill": "#9A9A9A",
+                          "content": "Enter username",
+                          "fontFamily": "Inter",
+                          "fontSize": 13
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "caldavPassL",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "caldavPassLabelL",
+                      "fill": "#1C1C1C",
+                      "content": "Password",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "caldavPassInputL",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 8,
+                      "padding": [
+                        12,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "caldavPassPlaceholderL",
+                          "fill": "#9A9A9A",
+                          "content": "••••••••",
+                          "fontFamily": "Inter",
+                          "fontSize": 13
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "modalFooterL",
+          "width": "fill_container",
+          "justifyContent": "flex_end",
+          "gap": 12,
+          "children": [
+            {
+              "type": "frame",
+              "id": "cancelBtnL",
+              "fill": "#F5F3F0",
+              "cornerRadius": 10,
+              "padding": [
+                16,
+                10
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "cancelTxtL",
+                  "fill": "#1C1C1C",
+                  "content": "Cancel",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "saveBtnL",
+              "fill": "#1E3A5F",
+              "cornerRadius": 10,
+              "padding": [
+                16,
+                10
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "saveTxtL",
+                  "fill": "#FFFFFF",
+                  "content": "Save Changes",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
                 }
               ]
             }
@@ -1961,7 +2312,8 @@
                               "fill": "#505055",
                               "content": "26",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -1984,7 +2336,8 @@
                               "fill": "#505055",
                               "content": "27",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -2007,7 +2360,8 @@
                               "fill": "#505055",
                               "content": "28",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -2030,7 +2384,8 @@
                               "fill": "#505055",
                               "content": "29",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -2053,7 +2408,8 @@
                               "fill": "#505055",
                               "content": "30",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -2076,7 +2432,8 @@
                               "fill": "#505055",
                               "content": "31",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -2892,7 +3249,8 @@
                               "fill": "#505055",
                               "content": "1",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -2939,7 +3297,8 @@
                       "fill": "#6B6B6F",
                       "content": "3 events today",
                       "fontFamily": "Inter",
-                      "fontSize": 13
+                      "fontSize": 13,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -3019,7 +3378,8 @@
                               "fill": "#6B6B6F",
                               "content": "09:00 – 10:30 · Room 4B",
                               "fontFamily": "Inter",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -3073,7 +3433,8 @@
                               "fill": "#6B6B6F",
                               "content": "11:00 – 12:00 · Virtual",
                               "fontFamily": "Inter",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -3127,7 +3488,8 @@
                               "fill": "#6B6B6F",
                               "content": "14:30 – 15:30 · Main Hall",
                               "fontFamily": "Inter",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -3185,7 +3547,8 @@
                           "fill": "#E8E6E3",
                           "content": "Prepare Q1 report slides",
                           "fontFamily": "Inter",
-                          "fontSize": 13
+                          "fontSize": 13,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -3227,7 +3590,8 @@
                           "fill": "#6B6B6F",
                           "content": "Send meeting agenda",
                           "fontFamily": "Inter",
-                          "fontSize": 13
+                          "fontSize": 13,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -3254,7 +3618,8 @@
                           "fill": "#E8E6E3",
                           "content": "Review PR #342",
                           "fontFamily": "Inter",
-                          "fontSize": 13
+                          "fontSize": 13,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -3317,7 +3682,8 @@
                   "fill": "#9A9A9A",
                   "content": "2026",
                   "fontFamily": "Inter",
-                  "fontSize": 13
+                  "fontSize": 13,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -4748,7 +5114,8 @@
                   "fill": "#6B6B6F",
                   "content": "2026",
                   "fontFamily": "Inter",
-                  "fontSize": 13
+                  "fontSize": 13,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -6121,6 +6488,342 @@
                       ]
                     }
                   ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "settingsDark",
+      "x": 69,
+      "y": 1831,
+      "name": "Settings Modal – Dark",
+      "width": 600,
+      "height": 520,
+      "fill": "#1A1A1E",
+      "cornerRadius": 16,
+      "layout": "vertical",
+      "gap": 24,
+      "padding": 28,
+      "children": [
+        {
+          "type": "frame",
+          "id": "modalHeaderD",
+          "width": "fill_container",
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "modalTitleD",
+              "fill": "#E8E6E3",
+              "content": "Settings",
+              "fontFamily": "Inter",
+              "fontSize": 20,
+              "fontWeight": "600"
+            },
+            {
+              "type": "frame",
+              "id": "closeBtnD",
+              "width": 32,
+              "height": 32,
+              "fill": "#222226",
+              "cornerRadius": 8,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "closeTxtD",
+                  "fill": "#6B6B6F",
+                  "content": "✕",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "sepModalD1",
+          "width": "fill_container",
+          "height": 1,
+          "fill": "#2A2A2E"
+        },
+        {
+          "type": "frame",
+          "id": "modalNavD",
+          "width": "fill_container",
+          "gap": 4,
+          "children": [
+            {
+              "type": "frame",
+              "id": "navGenD",
+              "fill": "#222226",
+              "cornerRadius": 8,
+              "padding": [
+                12,
+                10
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "navGenTxtD",
+                  "fill": "#E8E6E3",
+                  "content": "General",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "navCalD",
+              "padding": [
+                12,
+                10
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "navCalTxtD",
+                  "fill": "#6B6B6F",
+                  "content": "Calendar",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "navNotifD",
+              "padding": [
+                12,
+                10
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "navNotifTxtD",
+                  "fill": "#6B6B6F",
+                  "content": "Notifications",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "navCalDAVD",
+              "padding": [
+                12,
+                10
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "navCalDAVTxtD",
+                  "fill": "#6B6B6F",
+                  "content": "CalDAV",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "modalContentD",
+          "width": "fill_container",
+          "fill": "#111113",
+          "cornerRadius": 12,
+          "layout": "vertical",
+          "gap": 20,
+          "padding": 20,
+          "children": [
+            {
+              "type": "frame",
+              "id": "caldavContentD",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "caldavUrlD",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "caldavUrlLabelD",
+                      "fill": "#E8E6E3",
+                      "content": "Server URL",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "caldavUrlInputD",
+                      "width": "fill_container",
+                      "fill": "#1A1A1E",
+                      "cornerRadius": 8,
+                      "padding": [
+                        12,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "caldavUrlPlaceholderD",
+                          "fill": "#6B6B6F",
+                          "content": "https://caldav.example.com",
+                          "fontFamily": "Inter",
+                          "fontSize": 13
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "caldavUserD",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "caldavUserLabelD",
+                      "fill": "#E8E6E3",
+                      "content": "Username",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "caldavUserInputD",
+                      "width": "fill_container",
+                      "fill": "#1A1A1E",
+                      "cornerRadius": 8,
+                      "padding": [
+                        12,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "caldavUserPlaceholderD",
+                          "fill": "#6B6B6F",
+                          "content": "Enter username",
+                          "fontFamily": "Inter",
+                          "fontSize": 13
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "caldavPassD",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "caldavPassLabelD",
+                      "fill": "#E8E6E3",
+                      "content": "Password",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "caldavPassInputD",
+                      "width": "fill_container",
+                      "fill": "#1A1A1E",
+                      "cornerRadius": 8,
+                      "padding": [
+                        12,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "caldavPassPlaceholderD",
+                          "fill": "#6B6B6F",
+                          "content": "••••••••",
+                          "fontFamily": "Inter",
+                          "fontSize": 13
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "modalFooterD",
+          "width": "fill_container",
+          "gap": 12,
+          "children": [
+            {
+              "type": "frame",
+              "id": "cancelBtnD",
+              "fill": "#222226",
+              "cornerRadius": 10,
+              "padding": [
+                16,
+                10
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "cancelTxtD",
+                  "fill": "#E8E6E3",
+                  "content": "Cancel",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "saveBtnD",
+              "fill": "#4A9EFF",
+              "cornerRadius": 10,
+              "padding": [
+                16,
+                10
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "saveTxtD",
+                  "fill": "#FFFFFF",
+                  "content": "Save Changes",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
                 }
               ]
             }
