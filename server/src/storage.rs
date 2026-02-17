@@ -1,388 +1,244 @@
-use crate::models::{Calendar, CalendarEvent, CalDavSource, NewCalDavSource};
-use chrono::Utc;
-use rusqlite::{params, Connection, Result as SqliteResult};
-use std::path::Path;
-use std::sync::Mutex;
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::fs;
+use std::path::PathBuf;
 use thiserror::Error;
 
 #[derive(Error, Debug)]
 pub enum StorageError {
-    #[error("Database error: {0}")]
-    Database(#[from] rusqlite::Error),
-    #[error("Source not found")]
-    SourceNotFound,
+    #[error("IO error: {0}")]
+    Io(#[from] std::io::Error),
+    #[error("Calendar not found")]
+    CalendarNotFound,
     #[error("Event not found")]
     EventNotFound,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Calendar {
+    pub id: String,
+    pub name: String,
+    pub description: Option<String>,
+    pub color: Option<String>,
+    pub is_local: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CalendarEvent {
+    pub uid: String,
+    pub summary: String,
+    pub description: Option<String>,
+    pub start: Option<chrono::DateTime<chrono::Utc>>,
+    pub end: Option<chrono::DateTime<chrono::Utc>>,
+    pub location: Option<String>,
+    pub calendar_id: String,
+    pub etag: Option<String>,
+    pub ical_content: String,
+}
+
 pub struct Storage {
-    conn: Mutex<Connection>,
+    base_path: PathBuf,
+    calendars: HashMap<String, Calendar>,
 }
 
 impl Storage {
-    pub fn new<P: AsRef<Path>>(path: P) -> Result<Self, StorageError> {
-        let conn = Connection::open(path)?;
-        let storage = Self {
-            conn: Mutex::new(conn),
+    pub fn new(base_path: PathBuf) -> Result<Self, StorageError> {
+        let mut storage = Self {
+            base_path,
+            calendars: HashMap::new(),
         };
-        storage.init_tables()?;
+        storage.init()?;
         Ok(storage)
     }
 
-    fn init_tables(&self) -> Result<(), StorageError> {
-        let conn = self.conn.lock().unwrap();
-
-        conn.execute(
-            "CREATE TABLE IF NOT EXISTS caldav_sources (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                url TEXT NOT NULL,
-                username TEXT NOT NULL,
-                password TEXT NOT NULL,
-                name TEXT NOT NULL,
-                enabled INTEGER NOT NULL DEFAULT 1,
-                created_at TEXT NOT NULL
-            )",
-            [],
-        )?;
-
-        conn.execute(
-            "CREATE TABLE IF NOT EXISTS calendars (
-                id TEXT PRIMARY KEY,
-                name TEXT NOT NULL,
-                description TEXT,
-                color TEXT,
-                source_id INTEGER,
-                FOREIGN KEY (source_id) REFERENCES caldav_sources(id)
-            )",
-            [],
-        )?;
-
-        conn.execute(
-            "CREATE TABLE IF NOT EXISTS events (
-                uid TEXT NOT NULL,
-                summary TEXT NOT NULL,
-                description TEXT,
-                start_time TEXT,
-                end_time TEXT,
-                location TEXT,
-                source_caldav_id INTEGER NOT NULL,
-                calendar_id TEXT NOT NULL,
-                etag TEXT,
-                ical_content TEXT NOT NULL,
-                PRIMARY KEY (uid, source_caldav_id),
-                FOREIGN KEY (source_caldav_id) REFERENCES caldav_sources(id),
-                FOREIGN KEY (calendar_id) REFERENCES calendars(id)
-            )",
-            [],
-        )?;
-
+    fn init(&mut self) -> Result<(), StorageError> {
+        fs::create_dir_all(&self.base_path)?;
+        let calendars_dir = self.base_path.join("calendars");
+        fs::create_dir_all(&calendars_dir)?;
         Ok(())
     }
 
-    pub fn add_source(&self, source: NewCalDavSource) -> Result<CalDavSource, StorageError> {
-        let conn = self.conn.lock().unwrap();
-        let created_at = Utc::now().to_rfc3339();
-
-        conn.execute(
-            "INSERT INTO caldav_sources (url, username, password, name, enabled, created_at)
-             VALUES (?1, ?2, ?3, ?4, 1, ?5)",
-            params![source.url, source.username, source.password, source.name, created_at],
-        )?;
-
-        let id = conn.last_insert_rowid();
-
-        Ok(CalDavSource {
-            id,
-            url: source.url,
-            username: source.username,
-            password: source.password,
-            name: source.name,
-            enabled: true,
-            created_at: Utc::now(),
-        })
-    }
-
-    pub fn get_sources(&self) -> Result<Vec<CalDavSource>, StorageError> {
-        let conn = self.conn.lock().unwrap();
-        let mut stmt = conn.prepare(
-            "SELECT id, url, username, password, name, enabled, created_at FROM caldav_sources",
-        )?;
-
-        let sources = stmt
-            .query_map([], |row| {
-                Ok(CalDavSource {
-                    id: row.get(0)?,
-                    url: row.get(1)?,
-                    username: row.get(2)?,
-                    password: row.get(3)?,
-                    name: row.get(4)?,
-                    enabled: row.get::<_, i32>(5)? == 1,
-                    created_at: chrono::DateTime::parse_from_rfc3339(&row.get::<_, String>(6)?)
-                        .map(|dt| dt.with_timezone(&Utc))
-                        .unwrap_or_else(|_| Utc::now()),
-                })
-            })?
-            .collect::<SqliteResult<Vec<_>>>()?;
-
-        Ok(sources)
-    }
-
-    pub fn get_source(&self, id: i64) -> Result<CalDavSource, StorageError> {
-        let conn = self.conn.lock().unwrap();
-        let mut stmt = conn.prepare(
-            "SELECT id, url, username, password, name, enabled, created_at
-             FROM caldav_sources WHERE id = ?1",
-        )?;
-
-        let source = stmt.query_row([id], |row| {
-            Ok(CalDavSource {
-                id: row.get(0)?,
-                url: row.get(1)?,
-                username: row.get(2)?,
-                password: row.get(3)?,
-                name: row.get(4)?,
-                enabled: row.get::<_, i32>(5)? == 1,
-                created_at: chrono::DateTime::parse_from_rfc3339(&row.get::<_, String>(6)?)
-                    .map(|dt| dt.with_timezone(&Utc))
-                    .unwrap_or_else(|_| Utc::now()),
-            })
-        })?;
-
-        Ok(source)
-    }
-
-    pub fn delete_source(&self, id: i64) -> Result<(), StorageError> {
-        let conn = self.conn.lock().unwrap();
-        conn.execute("DELETE FROM events WHERE source_caldav_id = ?1", [id])?;
-        conn.execute("DELETE FROM calendars WHERE source_id = ?1", [id])?;
-        conn.execute("DELETE FROM caldav_sources WHERE id = ?1", [id])?;
+    pub fn add_calendar(&mut self, calendar: Calendar) -> Result<(), StorageError> {
+        let cal_dir = self.base_path.join("calendars").join(&calendar.id);
+        fs::create_dir_all(&cal_dir)?;
+        self.calendars.insert(calendar.id.clone(), calendar);
         Ok(())
     }
 
-    pub fn add_calendar(&self, calendar: &Calendar) -> Result<(), StorageError> {
-        let conn = self.conn.lock().unwrap();
-        conn.execute(
-            "INSERT OR REPLACE INTO calendars (id, name, description, color, source_id)
-             VALUES (?1, ?2, ?3, ?4, ?5)",
-            params![
-                calendar.id,
-                calendar.name,
-                calendar.description,
-                calendar.color,
-                calendar.source_id
-            ],
-        )?;
-        Ok(())
-    }
-
-    pub fn get_calendars(&self) -> Result<Vec<Calendar>, StorageError> {
-        let conn = self.conn.lock().unwrap();
-        let mut stmt = conn.prepare(
-            "SELECT id, name, description, color, source_id FROM calendars",
-        )?;
-
-        let calendars = stmt
-            .query_map([], |row| {
-                Ok(Calendar {
-                    id: row.get(0)?,
-                    name: row.get(1)?,
-                    description: row.get(2)?,
-                    color: row.get(3)?,
-                    source_id: row.get(4)?,
-                })
-            })?
-            .collect::<SqliteResult<Vec<_>>>()?;
-
-        Ok(calendars)
+    pub fn get_calendars(&self) -> Vec<Calendar> {
+        self.calendars.values().cloned().collect()
     }
 
     pub fn get_calendar(&self, id: &str) -> Result<Calendar, StorageError> {
-        let conn = self.conn.lock().unwrap();
-        let mut stmt = conn.prepare(
-            "SELECT id, name, description, color, source_id FROM calendars WHERE id = ?1",
-        )?;
-
-        let calendar = stmt.query_row([id], |row| {
-            Ok(Calendar {
-                id: row.get(0)?,
-                name: row.get(1)?,
-                description: row.get(2)?,
-                color: row.get(3)?,
-                source_id: row.get(4)?,
-            })
-        })?;
-
-        Ok(calendar)
+        self.calendars
+            .get(id)
+            .cloned()
+            .ok_or(StorageError::CalendarNotFound)
     }
 
-    pub fn upsert_event(&self, event: &CalendarEvent) -> Result<bool, StorageError> {
-        let conn = self.conn.lock().unwrap();
-
-        let exists: bool = conn
-            .query_row(
-                "SELECT 1 FROM events WHERE uid = ?1 AND source_caldav_id = ?2",
-                params![event.uid, event.source_caldav_id],
-                |_| Ok(true),
-            )
-            .unwrap_or(false);
-
-        let start_time = event.start.map(|dt| dt.to_rfc3339());
-        let end_time = event.end.map(|dt| dt.to_rfc3339());
-
-        conn.execute(
-            "INSERT OR REPLACE INTO events
-             (uid, summary, description, start_time, end_time, location, source_caldav_id, calendar_id, etag, ical_content)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
-            params![
-                event.uid,
-                event.summary,
-                event.description,
-                start_time,
-                end_time,
-                event.location,
-                event.source_caldav_id,
-                event.calendar_id,
-                event.etag,
-                event.ical_content
-            ],
-        )?;
-
-        Ok(!exists)
+    pub fn get_local_calendar(&self, id: &str) -> Result<Option<Calendar>, StorageError> {
+        Ok(self.calendars.get(id).filter(|c| c.is_local).cloned())
     }
 
     pub fn get_events_in_range(
         &self,
         calendar_id: &str,
-        start: Option<&str>,
-        end: Option<&str>,
+        _start: Option<&str>,
+        _end: Option<&str>,
     ) -> Result<Vec<CalendarEvent>, StorageError> {
-        let conn = self.conn.lock().unwrap();
-
-        let query = if start.is_some() && end.is_some() {
-            "SELECT uid, summary, description, start_time, end_time, location,
-                    source_caldav_id, calendar_id, etag, ical_content
-             FROM events WHERE calendar_id = ?1
-             AND (start_time <= ?2 AND end_time >= ?3)"
-        } else {
-            "SELECT uid, summary, description, start_time, end_time, location,
-                    source_caldav_id, calendar_id, etag, ical_content
-             FROM events WHERE calendar_id = ?1"
-        };
-
-        let mut stmt = conn.prepare(query)?;
-
-        let events = if let (Some(start), Some(end)) = (start, end) {
-            stmt.query_map(params![calendar_id, end, start], |row| {
-                Ok(CalendarEvent {
-                    uid: row.get(0)?,
-                    summary: row.get(1)?,
-                    description: row.get(2)?,
-                    start: row
-                        .get::<_, Option<String>>(3)?
-                        .and_then(|s| chrono::DateTime::parse_from_rfc3339(&s).ok())
-                        .map(|dt| dt.with_timezone(&Utc)),
-                    end: row
-                        .get::<_, Option<String>>(4)?
-                        .and_then(|s| chrono::DateTime::parse_from_rfc3339(&s).ok())
-                        .map(|dt| dt.with_timezone(&Utc)),
-                    location: row.get(5)?,
-                    source_caldav_id: row.get(6)?,
-                    calendar_id: row.get(7)?,
-                    etag: row.get(8)?,
-                    ical_content: row.get(9)?,
-                })
-            })?
-            .collect::<SqliteResult<Vec<_>>>()?
-        } else {
-            stmt.query_map(params![calendar_id], |row| {
-                Ok(CalendarEvent {
-                    uid: row.get(0)?,
-                    summary: row.get(1)?,
-                    description: row.get(2)?,
-                    start: row
-                        .get::<_, Option<String>>(3)?
-                        .and_then(|s| chrono::DateTime::parse_from_rfc3339(&s).ok())
-                        .map(|dt| dt.with_timezone(&Utc)),
-                    end: row
-                        .get::<_, Option<String>>(4)?
-                        .and_then(|s| chrono::DateTime::parse_from_rfc3339(&s).ok())
-                        .map(|dt| dt.with_timezone(&Utc)),
-                    location: row.get(5)?,
-                    source_caldav_id: row.get(6)?,
-                    calendar_id: row.get(7)?,
-                    etag: row.get(8)?,
-                    ical_content: row.get(9)?,
-                })
-            })?
-            .collect::<SqliteResult<Vec<_>>>()?
-        };
-
-        Ok(events)
+        self.get_all_events_for_calendar(calendar_id)
     }
 
     pub fn get_all_events(&self) -> Result<Vec<CalendarEvent>, StorageError> {
-        let conn = self.conn.lock().unwrap();
-        let mut stmt = conn.prepare(
-            "SELECT uid, summary, description, start_time, end_time, location,
-                    source_caldav_id, calendar_id, etag, ical_content
-             FROM events",
-        )?;
+        let mut all_events = Vec::new();
+        for cal in self.calendars.values() {
+            if let Ok(events) = self.get_all_events_for_calendar(&cal.id) {
+                all_events.extend(events);
+            }
+        }
+        Ok(all_events)
+    }
 
-        let events = stmt
-            .query_map([], |row| {
-                Ok(CalendarEvent {
-                    uid: row.get(0)?,
-                    summary: row.get(1)?,
-                    description: row.get(2)?,
-                    start: row
-                        .get::<_, Option<String>>(3)?
-                        .and_then(|s| chrono::DateTime::parse_from_rfc3339(&s).ok())
-                        .map(|dt| dt.with_timezone(&Utc)),
-                    end: row
-                        .get::<_, Option<String>>(4)?
-                        .and_then(|s| chrono::DateTime::parse_from_rfc3339(&s).ok())
-                        .map(|dt| dt.with_timezone(&Utc)),
-                    location: row.get(5)?,
-                    source_caldav_id: row.get(6)?,
-                    calendar_id: row.get(7)?,
-                    etag: row.get(8)?,
-                    ical_content: row.get(9)?,
-                })
-            })?
-            .collect::<SqliteResult<Vec<_>>>()?;
+    fn get_all_events_for_calendar(
+        &self,
+        calendar_id: &str,
+    ) -> Result<Vec<CalendarEvent>, StorageError> {
+        let cal_dir = self.base_path.join("calendars").join(calendar_id);
+
+        if !cal_dir.exists() {
+            return Ok(Vec::new());
+        }
+
+        let mut events = Vec::new();
+
+        for entry in fs::read_dir(&cal_dir)? {
+            let entry = entry?;
+            let path = entry.path();
+            if path.extension().map_or(false, |e| e == "ics") {
+                let content = fs::read_to_string(&path)?;
+                if let Some(event) = self.parse_ics_content(
+                    &content,
+                    calendar_id,
+                    path.file_stem().and_then(|s| s.to_str()).unwrap_or(""),
+                ) {
+                    events.push(event);
+                }
+            }
+        }
 
         Ok(events)
     }
 
+    fn parse_ics_content(
+        &self,
+        ical_content: &str,
+        calendar_id: &str,
+        filename: &str,
+    ) -> Option<CalendarEvent> {
+        let mut uid = filename.to_string();
+        let mut summary = "Untitled".to_string();
+        let mut description = None;
+        let mut start = None;
+        let mut end = None;
+        let mut location = None;
+
+        for line in ical_content.lines() {
+            let line = line.trim();
+            if line.starts_with("UID:") {
+                uid = line[4..].trim().to_string();
+            } else if line.starts_with("SUMMARY:") {
+                summary = line[8..].trim().to_string();
+            } else if line.starts_with("DESCRIPTION:") {
+                description = Some(line[12..].trim().to_string());
+            } else if line.starts_with("DTSTART") {
+                start = Self::parse_ical_datetime(line);
+            } else if line.starts_with("DTEND") {
+                end = Self::parse_ical_datetime(line);
+            } else if line.starts_with("LOCATION:") {
+                location = Some(line[9..].trim().to_string());
+            }
+        }
+
+        Some(CalendarEvent {
+            uid,
+            summary,
+            description,
+            start,
+            end,
+            location,
+            calendar_id: calendar_id.to_string(),
+            etag: None,
+            ical_content: ical_content.to_string(),
+        })
+    }
+
+    fn parse_ical_datetime(line: &str) -> Option<chrono::DateTime<chrono::Utc>> {
+        let colon_pos = line.find(':')?;
+        let value = line[colon_pos + 1..].trim();
+
+        if value.len() >= 15 {
+            let year: i32 = value[0..4].parse().ok()?;
+            let month: u32 = value[4..6].parse().ok()?;
+            let day: u32 = value[6..8].parse().ok()?;
+            let hour: u32 = value[9..11].parse().ok()?;
+            let min: u32 = value[11..13].parse().ok()?;
+            let sec: u32 = value[13..15].parse().ok()?;
+
+            chrono::NaiveDate::from_ymd_opt(year, month, day)
+                .and_then(|d| d.and_hms_opt(hour, min, sec))
+                .map(|dt| chrono::DateTime::from_naive_utc_and_offset(dt, chrono::Utc))
+        } else if value.len() >= 8 {
+            let year: i32 = value[0..4].parse().ok()?;
+            let month: u32 = value[4..6].parse().ok()?;
+            let day: u32 = value[6..8].parse().ok()?;
+
+            chrono::NaiveDate::from_ymd_opt(year, month, day)
+                .map(|d| d.and_hms_opt(0, 0, 0))
+                .flatten()
+                .map(|dt| chrono::DateTime::from_naive_utc_and_offset(dt, chrono::Utc))
+        } else {
+            None
+        }
+    }
+
     pub fn get_event(&self, calendar_id: &str, uid: &str) -> Result<CalendarEvent, StorageError> {
-        let conn = self.conn.lock().unwrap();
-        let mut stmt = conn.prepare(
-            "SELECT uid, summary, description, start_time, end_time, location,
-                    source_caldav_id, calendar_id, etag, ical_content
-             FROM events WHERE calendar_id = ?1 AND uid = ?2",
-        )?;
+        let ics_path = self
+            .base_path
+            .join("calendars")
+            .join(calendar_id)
+            .join(format!("{}.ics", uid));
 
-        let event = stmt.query_row(params![calendar_id, uid], |row| {
-            Ok(CalendarEvent {
-                uid: row.get(0)?,
-                summary: row.get(1)?,
-                description: row.get(2)?,
-                start: row
-                    .get::<_, Option<String>>(3)?
-                    .and_then(|s| chrono::DateTime::parse_from_rfc3339(&s).ok())
-                    .map(|dt| dt.with_timezone(&Utc)),
-                end: row
-                    .get::<_, Option<String>>(4)?
-                    .and_then(|s| chrono::DateTime::parse_from_rfc3339(&s).ok())
-                    .map(|dt| dt.with_timezone(&Utc)),
-                location: row.get(5)?,
-                source_caldav_id: row.get(6)?,
-                calendar_id: row.get(7)?,
-                etag: row.get(8)?,
-                ical_content: row.get(9)?,
-            })
-        })?;
+        if !ics_path.exists() {
+            return Err(StorageError::EventNotFound);
+        }
 
-        Ok(event)
+        let content = fs::read_to_string(&ics_path)?;
+        self.parse_ics_content(&content, calendar_id, uid)
+            .ok_or(StorageError::EventNotFound)
+    }
+
+    pub fn upsert_event(&self, event: &CalendarEvent) -> Result<bool, StorageError> {
+        let ics_path = self
+            .base_path
+            .join("calendars")
+            .join(&event.calendar_id)
+            .join(format!("{}.ics", event.uid));
+
+        let exists = ics_path.exists();
+        fs::write(&ics_path, &event.ical_content)?;
+        Ok(!exists)
+    }
+
+    pub fn delete_event(&self, calendar_id: &str, uid: &str) -> Result<(), StorageError> {
+        let ics_path = self
+            .base_path
+            .join("calendars")
+            .join(calendar_id)
+            .join(format!("{}.ics", uid));
+
+        if ics_path.exists() {
+            fs::remove_file(&ics_path)?;
+        }
+        Ok(())
     }
 }
